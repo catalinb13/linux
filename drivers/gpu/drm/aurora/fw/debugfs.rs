@@ -240,7 +240,7 @@ status_cfg_target_mw={} status_cfg_reason={}",
         }
         let policy_end = M5_BUNDLE_POLICY_OFF + M5_POLICY_GPU_POWER + 4;
         if !g.bundle_ptr.is_null() && g.bundle_len >= policy_end {
-            // SAFETY: `bundle_ptr` covers `bundle_len` bytes of coherent WB bundle memory.
+            // SAFETY: `bundle_ptr` covers `bundle_len` bytes of WC bundle memory.
             let (mask, limit, power_mw) = unsafe {
                 let base = g.bundle_ptr.add(M5_BUNDLE_POLICY_OFF);
                 let mask = u32::from_le(

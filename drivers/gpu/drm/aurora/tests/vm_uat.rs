@@ -62,7 +62,7 @@ mod suite {
             fw::render_queue_pte(single, 0) => uat::PTE_FW_SHARED_RW,
             fw::sksm_ring_ptes(g17p) => (uat::PTE_FW_CACHED_RW, uat::PTE_FW_CACHED_RW));
         for spec in chip::CHIPS.iter().filter(|s| s.is_m5_family()) {
-            eqs!(fw::sksm_ring_ptes(spec) => (uat::PTE_FW_CACHED_RW, uat::PTE_GPU_FW_SHARED_RW));
+            eqs!(fw::sksm_ring_ptes(spec) => (uat::PTE_FW_SHARED_RW, uat::PTE_GPU_FW_SHARED_RW));
         }
     }
 

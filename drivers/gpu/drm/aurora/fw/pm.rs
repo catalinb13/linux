@@ -484,10 +484,8 @@ pub(crate) fn m5_history_slot(
 }
 
 pub(crate) const fn sksm_ring_ptes(spec: &ChipSpec) -> (u64, u64) {
-    if spec.is_sksm_v26b123() {
+    if spec.is_sksm_v26b123() || spec.is_m5_family() {
         (PTE_FW_SHARED_RW, PTE_GPU_FW_SHARED_RW)
-    } else if spec.is_m5_family() {
-        (PTE_FW_CACHED_RW, PTE_GPU_FW_SHARED_RW)
     } else { (PTE_FW_CACHED_RW, PTE_FW_CACHED_RW) }
 }
 
@@ -1036,7 +1034,7 @@ impl Firmware {
         }
         let last = self.m5_thermal_last_activity_ns.load(Ordering::Relaxed);
         let idle = last == 0 || now_ns.saturating_sub(last) >= M5_THERMAL_IDLE_NS;
-        // SAFETY: `pol` is 0x4000 bytes (`0x88 + 4`) and coherent WB `bundle` is 0x34000 bytes
+        // SAFETY: `pol` is 0x4000 bytes (`0x88 + 4`) and WC `bundle` is 0x34000 bytes
         // (`0x5380 + 0xad4 + 4 <= 0x34000`). Invalidate the Region C cache line before sampling.
         let (live_budget, power_mw, clamped) = unsafe {
             shim::flush_inval_range(pol.add(M5_REGION_C_POWER_BUDGET & !63), 64);

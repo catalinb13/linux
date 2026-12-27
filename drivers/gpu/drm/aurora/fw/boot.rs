@@ -902,9 +902,7 @@ impl Firmware {
             push_buf(&mut owned._objs, self.pool.alloc(0x10000, PTE_FW_SHARED_RW)?)?;
         let (bundle_pte, completion_pte) = sksm_ring_ptes(self.spec);
         let bundle_idx = owned._objs.len();
-        let bundle_obj = if is_m5 {
-            self.pool.alloc(bundle_size, bundle_pte)?
-        } else { self.pool.alloc_raw_wc(bundle_size, bundle_pte, true)? };
+        let bundle_obj = self.pool.alloc_raw_wc(bundle_size, bundle_pte, true)?;
         owned.data.bundle = push_buf(&mut owned._objs, bundle_obj)?;
         owned.bundle_idx = Some(bundle_idx);
         owned.data.priv_cluster = push_buf(&mut owned._objs, wc(priv_size)?)?;
@@ -916,7 +914,6 @@ impl Firmware {
                 clean_len += 1;
             }
         };
-        if is_m5 { mark_clean(bundle_idx); }
         if cal.is_some() {
             let mut views = KVec::with_capacity(5, GFP_KERNEL)?;
             for _ in 0..5 { views.push(page()?, GFP_KERNEL)?; }
